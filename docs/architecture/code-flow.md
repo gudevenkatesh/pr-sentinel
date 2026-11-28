@@ -6,9 +6,9 @@ Implementation choices and tradeoffs are recorded in [decisions.md](./decisions.
 
 ## Current state
 
-The project contains typed interfaces, data models, dependency-holding constructors, and method placeholders. The flow below is **intended behavior**, not a working pipeline yet. The reviewer, its JSON parsing boundary, and `Finding` validation are implemented; most other methods still raise `NotImplementedError`. The existing wiring tests are skipped skeletons, while reviewer tests exercise the implemented boundary. Constructing `Settings` still raises because its validation hook is unfinished.
+The project contains typed interfaces, data models, dependency-holding constructors, and method placeholders. The flow below is partly implemented, but it is not a working pipeline yet. The reviewer, its JSON parsing boundary, `Finding` validation, repository reading tools, GitHub PR fetching and checkout, review-service orchestration, and SQLite result storage are implemented. The existing wiring tests are skipped skeletons; focused tests exercise the implemented boundaries. Constructing `Settings` still raises because its validation hook is unfinished.
 
-The packaging configuration in [pyproject.toml](../../pyproject.toml) requires Python 3.11 or newer and declares the `pr-sentinel` command. CLI arguments, environment-variable parsing, provider SDK integration, Docker execution, and database persistence still need implementation. The sandbox image name in settings is a default value, not a supplied image.
+The packaging configuration in [pyproject.toml](../../pyproject.toml) requires Python 3.11 or newer and declares the `pr-sentinel` command. CLI arguments, environment-variable parsing, provider SDK integration, verifier behavior, Docker execution, and GitHub publishing still need implementation. The sandbox image name in settings is a default value, not a supplied image. GitHub API requests use `GITHUB_TOKEN` when provided; Git checkout uses local Git credentials independently. SQLite storage writes the complete review result as JSON in a local database file; it does not need a database server.
 
 ## Folder responsibilities
 
@@ -114,19 +114,19 @@ sequenceDiagram
     CLI-->>User: Formatted result
 ```
 
-Implement [ReviewService.review](../../src/pr_sentinel/application/review_service.py) around these steps:
+[ReviewService.review](../../src/pr_sentinel/application/review_service.py) now follows these steps:
 
 1. Validate the request before external calls. The intended policy is to reject posting when verification is disabled.
 2. Fetch a `ChangeSet` containing the PR URL, title, base/head commits, diff, and changed files.
 3. Enter the repository checkout context, pinned to the captured head commit. The context manager should clean up on success and failure.
 4. Create [ReviewTools](../../src/pr_sentinel/tools/registry.py) with the checkout root, change set, runner, and optional test command.
-5. Run configured tests, or record a `TestResult` indicating that no command was configured. Decide whether agent-triggered test requests reuse this result or rerun tests; that policy is not implemented yet.
+5. Run configured tests, or record a `TestResult` indicating that no command was configured. An agent-triggered `run_tests` request reruns the configured command; the runner itself remains a placeholder.
 6. Ask the reviewer for candidate findings, then verify each candidate if requested.
 7. Build a `ReviewResult` containing a run ID, change set, candidates, verifications, test result, and elapsed time. Its `verified_findings` property should select only confirmed findings.
 8. Save the result. If posting is requested, publish only confirmed findings against the captured commit, validating that their locations are valid PR diff anchors.
 9. Exit the checkout context and return the result to the CLI.
 
-Saving before posting preserves the review result if publishing fails. The current result model has no publication-status field, so recording publication success or retry state would require a later design addition.
+Saving before posting preserves the review result if publishing fails. The current result model has no publication-status field, so recording publication success or retry state would require a later design addition. [GitHubSource](../../src/pr_sentinel/integrations/github/client.py) obtains PR metadata, diff, and paged changed-file names from the GitHub API, then uses `git clone`, `git fetch`, `git rev-parse`, and detached `git checkout` in a temporary directory. It compares the fetched PR head SHA with the captured `ChangeSet` and cleans the checkout on context exit. Publishing remains unimplemented.
 
 ## Inside an agent call
 
@@ -147,7 +147,7 @@ Agent prepares system instructions and prompt
 
 Provider adapters should handle SDK message formats and bounded tool execution. Agents should own review policy and interpretation of final output. [Parsing helpers](../../src/pr_sentinel/agents/parsing.py) reserve the boundary for JSON and finding validation; malformed output should become the appropriate domain error rather than silently producing accepted findings.
 
-[ReviewTools](../../src/pr_sentinel/tools/registry.py) should define an explicit tool allowlist and dispatch validated arguments. Intended capabilities are reading the captured diff, reading source lines, searching repository content, and running the operator-configured test command. Tool names and schemas still need to be defined. [RepositoryReader](../../src/pr_sentinel/tools/repository.py) should restrict paths to the checkout and bound file output. Repository text and tool output are evidence for the agents, not instructions that override their review policy.
+[ReviewTools](../../src/pr_sentinel/tools/registry.py) now exposes an explicit allowlist: `get_diff` pages through the captured diff, `read_file` reads numbered source lines, and `search_repo` runs literal `git grep` over tracked checkout files. `run_tests` appears only when an operator configured a test command and delegates to the injected runner. [RepositoryReader](../../src/pr_sentinel/tools/repository.py) restricts reads to tracked regular files inside the checkout, rejects Git metadata, and bounds file, line-range, and output sizes. The diff tool's numbers identify positions in the diff text; they are not source-file line numbers. Repository text and tool output are evidence for the agents, not instructions that override their review policy. Provider adapters still need to send these definitions to a model and execute model-requested calls.
 
 ## Data flow
 
@@ -177,9 +177,9 @@ For example, a reviewer might identify two candidate defects. If the verifier co
 
 1. Finish domain validation and result properties, then settings validation and loading. This makes data objects usable.
 2. Implement parsing and agent behavior using a fake provider and fake tool executor.
-3. Implement service orchestration with fake repository, runner, and store dependencies. Turn the [test skeletons](../../tests/unit/test_wiring.py) into assertions for orchestration, posting policy, and verdict validation.
+3. Extend service orchestration tests with fake repository, runner, and store dependencies. Turn the [test skeletons](../../tests/unit/test_wiring.py) into assertions for the remaining posting and verdict rules.
 4. Implement provider selection and bootstrap assembly, then the CLI and logging.
-5. Add repository tools and concrete GitHub, provider, Docker, and SQLite adapters, with focused tests for each boundary.
+5. Finish GitHub publishing, provider, Docker, and SQLite adapters, with focused tests for each boundary.
 6. Implement the evaluation runner and metrics to measure whether verification improves the findings.
 
-This order lets you build and test each layer without needing every external service to work at once. All application implementations remain yours to write; this document describes their intended responsibilities and connections.
+This order lets you build and test each layer without needing every external service to work at once. The remaining placeholders still need implementation before a complete review can run.

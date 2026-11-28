@@ -1,6 +1,6 @@
 # PR Sentinel
 
-PR Sentinel is a Python project for reviewing GitHub pull requests with a reviewer agent and a separate verification pass. This initial check-in establishes the package structure, contracts, architecture documentation, and an implemented reviewer JSON boundary. The CLI, provider adapters, GitHub integration, sandbox, storage, and most orchestration methods are still skeletons; a live PR review cannot run yet.
+PR Sentinel is a Python project for reviewing GitHub pull requests with a reviewer agent and a separate verification pass. The package includes the project contracts, architecture documentation, a reviewer JSON boundary, bounded repository-reading tools, GitHub PR fetching and checkout, review orchestration, and SQLite result storage. The CLI, provider adapters, verifier, sandbox, and publishing methods are still skeletons; a live PR review cannot run yet.
 
 ## Setup
 
@@ -16,13 +16,15 @@ Activate the virtual environment for your shell, then install the local package:
 python -m pip install -e .
 ```
 
-Run the implemented reviewer tests:
+Run the test suite:
 
 ```sh
-python -m unittest tests.unit.test_reviewer -v
+python -m unittest discover -s tests -v
 ```
 
-The tests use a fake model provider; no API keys or external services are needed. The other wiring tests are skipped until their application components are implemented.
+The tests use a fake model provider and a temporary local Git repository; no API keys or external services are needed. The wiring tests are skipped until their application components are implemented.
+
+`GitHubSource.fetch` reads PR metadata, the diff, and changed-file names from GitHub's API. Set `GITHUB_TOKEN` for private repositories or higher API limits. `checkout` uses the local `git` command and a temporary folder; Git must be on `PATH`, and private repositories need Git credentials configured separately.
 
 ## Project map
 
