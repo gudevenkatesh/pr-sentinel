@@ -15,3 +15,7 @@ class IntegrationNotImplementedError(SentinelError):
 
 class InvalidAgentOutputError(SentinelError):
     """The model response does not satisfy the domain contract."""
+
+
+class ModelProviderError(SentinelError):
+    """The model provider could not complete a bounded conversation."""

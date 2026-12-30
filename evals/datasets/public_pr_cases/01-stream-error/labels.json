@@ -1,0 +1,16 @@
+{
+  "case_id": "01-stream-error",
+  "pattern": "clear_bug",
+  "label_status": "provisional",
+  "expected": [
+    {
+      "file": "src/requests/models.py",
+      "start_line": 1042,
+      "end_line": 1050,
+      "category": "error-handling",
+      "title": "Check cached stream failure before reading the source again",
+      "reasoning": "After a stream failure, _content remains False. A second content access invokes iter_content again before testing _content_error. The exception cache therefore still consumes or retries the failed source. Focused method execution reproduces the extra read; review whether this meets the project's actionable-bug threshold."
+    }
+  ],
+  "posting": false
+}

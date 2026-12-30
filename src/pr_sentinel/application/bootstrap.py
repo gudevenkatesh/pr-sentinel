@@ -10,5 +10,11 @@ from pr_sentinel.storage.sqlite import SQLiteReviewStore
 
 
 def build_application(settings: Settings) -> ReviewService:
-    # TODO: Implement this method.
-    raise NotImplementedError
+    provider = create_provider(settings.provider, settings.model)
+    return ReviewService(
+        source=GitHubSource(),
+        reviewer=ReviewerAgent(provider),
+        verifier=VerifierAgent(provider),
+        runner=DockerTestRunner(settings.sandbox_image),
+        store=SQLiteReviewStore(settings.database),
+    )

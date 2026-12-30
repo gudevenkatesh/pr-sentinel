@@ -1,0 +1,9 @@
+{
+    "id":  "05-debugger-guard",
+    "pattern":  "guarded_candidate",
+    "base":  "44393bb74f9cc58a0c12e8a80c67426bb596b55b",
+    "repo":  "pallets/werkzeug",
+    "pr":  3020,
+    "head":  "c7d2b8b28a2d783a4264b213b189c87e0ca0a31e",
+    "url":  "https://github.com/pallets/werkzeug/pull/3020"
+}

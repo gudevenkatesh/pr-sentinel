@@ -1,0 +1,9 @@
+{
+    "id":  "04-image-labels",
+    "pattern":  "clean_change",
+    "base":  "ce683491fb9d5eebb339915903930ff095161822",
+    "repo":  "openmoq/moqx",
+    "pr":  1110,
+    "head":  "533632b9789f2214e3800b4160a08039720e38d0",
+    "url":  "https://github.com/openmoq/moqx/pull/1110"
+}

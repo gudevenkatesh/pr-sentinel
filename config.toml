@@ -1,0 +1,63 @@
+[pr_sentinel]
+# Set this to the provider you want to use: "anthropic" or "openai".
+provider = "openai"
+
+# Replace this with an OpenAI API model enabled in your account.
+model = "gpt-5.6-luna"
+
+database = "var/traces.sqlite3"
+sandbox_image = "pr-sentinel-sandbox:local"
+
+# Public pull requests selected as review input.
+pr_urls = [
+  "https://github.com/swf2es/swf2es/pull/1335",
+  "https://github.com/nickbabcock/awbrn/pull/453",
+  "https://github.com/nickbabcock/awbrn/pull/454",
+  "https://github.com/michaleiatrak-star/Lex-machina-aplikacja/pull/215",
+  "https://github.com/artemis03976/HiveMemory/pull/269",
+  "https://github.com/johnair01/bars-engine/pull/1252",
+  "https://github.com/Gustavo-igolka/KladLend-code/pull/3",
+  "https://github.com/getsentry/junior/pull/5229",
+  "https://github.com/Mundia-Brian/movinin/pull/2",
+  "https://github.com/theseus-rs/ristretto/pull/1272",
+  "https://github.com/open-bazaar/contrib-server-conversation/pull/19",
+  "https://github.com/neomjs/neo-agent-brain/pull/2112",
+  "https://github.com/KAVentures/openworkgraph/pull/1764",
+  "https://github.com/anolilab/neore/pull/1146",
+  "https://github.com/jdx/mise/pull/16539",
+  "https://github.com/openmoq/moqx/pull/1110",
+  "https://github.com/marimoria/MawriCards/pull/9",
+  "https://github.com/randytarampi/dotfiles/pull/432",
+  "https://github.com/bryanhkelly/becomuna/pull/79",
+  "https://github.com/nftkingiii/yardstick/pull/1",
+  "https://github.com/unknownme69/Varesa/pull/1",
+  "https://github.com/tenstorrent/tt-metal/pull/68319",
+  "https://github.com/tenstorrent/tt-metal/pull/68310",
+  "https://github.com/tenstorrent/tt-metal/pull/68309",
+  "https://github.com/Aurora-Viewer/Aurora-Viewer/pull/5842",
+  "https://github.com/CareyWang/sub-web/pull/235",
+  "https://github.com/n-delic/decompdecomp/pull/196",
+  "https://github.com/mortapp/Mort/pull/148",
+  "https://github.com/numansafi/lyga/pull/189",
+  "https://github.com/mlcyclops/lucidagentide/pull/751",
+  "https://github.com/fossasia/voxbento/pull/1447",
+  "https://github.com/Andre-cmd-rgb/nova/pull/27",
+  "https://github.com/TzachiSh/tmux-cockpit/pull/2158",
+  "https://github.com/tjentic/documentation-standards/pull/36",
+  "https://github.com/Aurorastation/Aurora.3/pull/22863",
+  "https://github.com/EarthSciML/EarthSciIntegrator/pull/176",
+  "https://github.com/gavingolden/flow/pull/1112",
+  "https://github.com/JaredJomar/Projects/pull/15",
+  "https://github.com/futo-org/kupra/pull/83",
+  "https://github.com/binoy-sasmal/specwalk/pull/4",
+  "https://github.com/anolilab/neore/pull/1147",
+  "https://github.com/lenzhq/n8n-nodes-lenz/pull/108",
+  "https://github.com/asari194617/taskly-policy-web/pull/52",
+  "https://github.com/key4hep/k4OptHub/pull/2",
+  "https://github.com/Trillion-X/trillion-workshop/pull/522",
+  "https://github.com/tenstorrent/tt-metal/pull/68308",
+  "https://github.com/tenstorrent/tt-metal/pull/68320",
+  "https://github.com/openmoq/moxygen/pull/674",
+  "https://github.com/can1357/oh-my-pi/pull/21837",
+  "https://github.com/Luminous-Enigma/Cornerstone/pull/10",
+]

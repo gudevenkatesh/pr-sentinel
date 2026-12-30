@@ -1,0 +1,7 @@
+{
+  "file": "src/werkzeug/debug/__init__.py",
+  "line": 446,
+  "severity": "high",
+  "title": "Lockout also blocks debugging when the PIN is disabled",
+  "reasoning": "The added check returns False once ten PIN attempts have failed. This also locks out users who explicitly disabled the PIN, so they can no longer use the debugger."
+}

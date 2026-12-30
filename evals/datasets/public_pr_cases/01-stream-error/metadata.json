@@ -1,0 +1,9 @@
+{
+    "id":  "01-stream-error",
+    "pattern":  "clear_bug",
+    "base":  "04d750509b90da728e53aee8d7516426e5a1a293",
+    "repo":  "psf/requests",
+    "pr":  7415,
+    "head":  "58b6f368c33eaae0f25f48ce04e1178ca981a26b",
+    "url":  "https://github.com/psf/requests/pull/7415"
+}

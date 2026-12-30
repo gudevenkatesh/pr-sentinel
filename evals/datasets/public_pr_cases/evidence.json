@@ -1,0 +1,26 @@
+{
+  "01-stream-error": {
+    "check": "cached stream failure still retries source before re-raising",
+    "read_calls": 2,
+    "method_line": 1031
+  },
+  "02-cookie-popitem": {
+    "check": "one popitem removes both same-name cookies in modeled jar",
+    "method_line": 302,
+    "corroboration": "upstream corrective commit 6aa944469926f4eba9c4f535b7fe4039370ceef3"
+  },
+  "03-unknown-body-length": {
+    "check": "unknown length converted to zero-length header at head only",
+    "headers": {
+      "base": {},
+      "head": {
+        "Content-Length": "0"
+      }
+    },
+    "method_line": 574
+  },
+  "05-debugger-guard": {
+    "check": "existing pin=None guard bypasses lockout; configured pin locks out",
+    "method_line": 436
+  }
+}

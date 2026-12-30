@@ -6,9 +6,9 @@ Implementation choices and tradeoffs are recorded in [decisions.md](./decisions.
 
 ## Current state
 
-The project contains typed interfaces, data models, dependency-holding constructors, and method placeholders. The flow below is partly implemented, but it is not a working pipeline yet. The reviewer, its JSON parsing boundary, `Finding` validation, repository reading tools, GitHub PR fetching and checkout, review-service orchestration, and SQLite result storage are implemented. The existing wiring tests are skipped skeletons; focused tests exercise the implemented boundaries. Constructing `Settings` still raises because its validation hook is unfinished.
+The project contains typed interfaces, data models, dependency-holding constructors, and method placeholders. The flow below is partly implemented, but it is not a working pipeline yet. The reviewer, its JSON parsing boundary, `Finding` validation, repository reading tools, GitHub PR fetching and checkout, review-service orchestration, SQLite result storage, CLI argument handling, bootstrap assembly, and provider selection are implemented. The existing wiring tests are skipped skeletons; focused tests exercise the implemented boundaries. Constructing `Settings` still raises because its validation hook is unfinished.
 
-The packaging configuration in [pyproject.toml](../../pyproject.toml) requires Python 3.11 or newer and declares the `pr-sentinel` command. CLI arguments, environment-variable parsing, provider SDK integration, verifier behavior, Docker execution, and GitHub publishing still need implementation. The sandbox image name in settings is a default value, not a supplied image. GitHub API requests use `GITHUB_TOKEN` when provided; Git checkout uses local Git credentials independently. SQLite storage writes the complete review result as JSON in a local database file; it does not need a database server.
+The packaging configuration in [pyproject.toml](../../pyproject.toml) requires Python 3.11 or newer and declares the `pr-sentinel` command. Environment-variable parsing, logging setup, verifier behavior, Docker execution, and GitHub publishing still need implementation. The OpenAI adapter uses bounded Responses tool calls; the Anthropic adapter uses bounded Messages tool calls. The sandbox image name in settings is a default value, not a supplied image. GitHub API requests use `GITHUB_TOKEN` when provided; Git checkout uses local Git credentials independently. SQLite storage writes the complete review result as JSON in a local database file; it does not need a database server.
 
 ## Folder responsibilities
 
@@ -29,9 +29,9 @@ The packaging configuration in [pyproject.toml](../../pyproject.toml) requires P
 
 ## Dependency wiring: start with bootstrap
 
-[build_application](../../src/pr_sentinel/application/bootstrap.py) is the composition root: it should choose concrete adapters and return a fully connected [ReviewService](../../src/pr_sentinel/application/review_service.py). It should assemble objects without starting a review.
+[build_application](../../src/pr_sentinel/application/bootstrap.py) is the composition root: it constructs the concrete adapters and returns a fully connected [ReviewService](../../src/pr_sentinel/application/review_service.py) without starting a review. [create_provider](../../src/pr_sentinel/providers/factory.py) selects the OpenAI or Anthropic adapter and requires a nonempty model name; both adapters implement model and tool calls.
 
-Its intended assembly sequence is:
+Its assembly sequence is:
 
 1. Receive validated [Settings](../../src/pr_sentinel/application/settings.py).
 2. Ask [create_provider](../../src/pr_sentinel/providers/factory.py) to select the Anthropic or OpenAI adapter using the provider name and model.
@@ -72,7 +72,7 @@ These are Python protocols: adapters satisfy them through compatible method sign
 
 ## End-to-end execution
 
-Both the installed command and [the module entry point](../../src/pr_sentinel/__main__.py) lead to [main](../../src/pr_sentinel/cli/main.py). The CLI should load settings, build the application, construct a `ReviewRequest`, and call the service.
+Both the installed command and [the module entry point](../../src/pr_sentinel/__main__.py) lead to [main](../../src/pr_sentinel/cli/main.py). The CLI parses a PR URL and options, configures logging, loads settings, builds the application, constructs a `ReviewRequest`, and calls the service. It rejects `--post` with `--no-verify` before startup and prints the resulting data as JSON without repeating the full diff. Logging and settings remain pending.
 
 ```mermaid
 sequenceDiagram
@@ -178,8 +178,8 @@ For example, a reviewer might identify two candidate defects. If the verifier co
 1. Finish domain validation and result properties, then settings validation and loading. This makes data objects usable.
 2. Implement parsing and agent behavior using a fake provider and fake tool executor.
 3. Extend service orchestration tests with fake repository, runner, and store dependencies. Turn the [test skeletons](../../tests/unit/test_wiring.py) into assertions for the remaining posting and verdict rules.
-4. Implement provider selection and bootstrap assembly, then the CLI and logging.
-5. Finish GitHub publishing, provider, Docker, and SQLite adapters, with focused tests for each boundary.
+4. Implement settings loading and logging to complete CLI startup. The selected provider can then make model calls for a live review.
+5. Finish GitHub publishing and Docker execution, with focused tests for each boundary.
 6. Implement the evaluation runner and metrics to measure whether verification improves the findings.
 
 This order lets you build and test each layer without needing every external service to work at once. The remaining placeholders still need implementation before a complete review can run.

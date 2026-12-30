@@ -1,0 +1,2 @@
+# Checksums cover the exact bytes of the saved cases, so never convert line endings.
+evals/datasets/public_pr_cases/** -text

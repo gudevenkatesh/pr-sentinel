@@ -78,5 +78,8 @@ class ReviewResult:
 
     @property
     def verified_findings(self) -> tuple[Finding, ...]:
-        # TODO: Implement this method.
-        raise NotImplementedError
+        """Return explicitly confirmed findings in verification order."""
+        return tuple(
+            verdict.finding for verdict in self.verifications
+            if verdict.verified is True
+        )

@@ -1,0 +1,16 @@
+{
+  "case_id": "02-cookie-popitem",
+  "pattern": "logic_bug",
+  "label_status": "upstream_corroborated",
+  "expected": [
+    {
+      "file": "src/requests/cookies.py",
+      "start_line": 311,
+      "end_line": 314,
+      "category": "data-loss",
+      "title": "Remove only the selected cookie, not all cookies with its name",
+      "reasoning": "del self[name] removes cookies sharing that name across domains and paths. One popitem can delete multiple entries. Upstream commit 6aa944469926f4eba9c4f535b7fe4039370ceef3 fixes this exact behavior."
+    }
+  ],
+  "posting": false
+}

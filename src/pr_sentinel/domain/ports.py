@@ -21,6 +21,7 @@ class ModelProvider(Protocol):
 
 
 class RepositorySource(Protocol):
+
     def fetch(self, pr_url: str) -> ChangeSet: ...
 
     def checkout(self, change: ChangeSet) -> ContextManager[Checkout]: ...

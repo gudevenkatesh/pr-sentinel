@@ -1,0 +1,9 @@
+{
+    "id":  "02-cookie-popitem",
+    "pattern":  "logic_bug",
+    "base":  "6f66281a1d6326b1b9c4ac09ca30de0fc4e6ef43",
+    "repo":  "psf/requests",
+    "pr":  7513,
+    "head":  "76cbba45b9c98832f2d3e2e6caf46e36b1090491",
+    "url":  "https://github.com/psf/requests/pull/7513"
+}

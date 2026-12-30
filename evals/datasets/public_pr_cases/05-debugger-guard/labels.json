@@ -1,0 +1,8 @@
+{
+  "case_id": "05-debugger-guard",
+  "pattern": "guarded_candidate",
+  "label_status": "scoped_negative",
+  "expected": [],
+  "posting": false,
+  "rejected_candidate": "Lockout at ten failures also disables explicitly PIN-disabled debugging. This is false: check_pin_trust returns True for pin=None before evaluating the added lockout."
+}

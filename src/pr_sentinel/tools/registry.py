@@ -1,11 +1,14 @@
 """Explicit model-visible tool allowlist and dispatch."""
 import json
+import logging
 import subprocess
 from pathlib import Path
 
 from pr_sentinel.domain.models import ChangeSet
 from pr_sentinel.domain.ports import TestRunner
 from pr_sentinel.tools.repository import MAX_LINES, MAX_OUTPUT_CHARS, RepositoryReader
+
+logger = logging.getLogger(__name__)
 
 
 class ReviewTools:
@@ -59,6 +62,7 @@ class ReviewTools:
 
     def execute(self, name: str, arguments: dict) -> str:
         """Validate and dispatch one allowed model tool call."""
+        logger.info("Executing review tool: %s arguments=%s", name, arguments)
         definitions = self.definitions
         if name not in definitions:
             raise ValueError(f"Unknown tool: {name}")
@@ -73,15 +77,22 @@ class ReviewTools:
         if name == "get_diff":
             start = arguments.get("start_line", 1)
             end = arguments.get("end_line", 200)
+            logger.info("PR diff requested: lines=%s-%s", start, end)
             if (type(start) is not int or type(end) is not int or start < 1
                     or end < start or end - start + 1 > MAX_LINES):
+                logger.warning("PR diff request rejected: lines=%s-%s", start, end)
                 raise ValueError("Request between 1 and 400 ordered diff lines")
             lines = self.change.diff.splitlines()
+            returned_end = min(end, len(lines))
             result = "\n".join(
                 f"{number}: {lines[number - 1]}"
-                for number in range(start, min(end, len(lines)) + 1)
+                for number in range(start, returned_end + 1)
             )
-            return self._bounded(result)
+            bounded = self._bounded(result)
+            logger.info("PR diff read complete: requested_lines=%s-%s returned_lines=%s-%s "
+                        "output_truncated=%s", start, end, start, returned_end,
+                        bounded != result)
+            return bounded
         if name == "read_file":
             return self.reader.read_file(
                 arguments["path"], arguments.get("start_line", 1),

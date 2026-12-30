@@ -9,5 +9,8 @@ dist/
 .venv/
 .env
 .env.*
+!.env.example
 var/
 *.sqlite3
+.vscode/
+run.log

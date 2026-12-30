@@ -1,0 +1,16 @@
+{
+  "case_id": "03-unknown-body-length",
+  "pattern": "cross_file_bug",
+  "label_status": "provisional",
+  "expected": [
+    {
+      "file": "src/requests/models.py",
+      "start_line": 578,
+      "end_line": 585,
+      "category": "request-framing",
+      "title": "Do not treat an unknown body length as a known zero length",
+      "reasoning": "utils.super_len returns 0 for a nonempty reader without length/tell/seek. prepare_content_length now assigns Content-Length: 0; adapters.HTTPAdapter.send selects chunked framing only when that header is absent. A focused check proves the base/head header difference; no live HTTP exchange was run."
+    }
+  ],
+  "posting": false
+}

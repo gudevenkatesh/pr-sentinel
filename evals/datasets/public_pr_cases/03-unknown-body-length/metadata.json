@@ -1,0 +1,9 @@
+{
+    "id":  "03-unknown-body-length",
+    "pattern":  "cross_file_bug",
+    "base":  "da9113c0466850a425e554630a732ec1f7d045fc",
+    "repo":  "psf/requests",
+    "pr":  7217,
+    "head":  "818d92764bd7035a0450d7b4e52ec9fc6d07abb6",
+    "url":  "https://github.com/psf/requests/pull/7217"
+}
